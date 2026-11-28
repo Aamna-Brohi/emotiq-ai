@@ -38,7 +38,8 @@ export function buttonStyles({
     .join(' ')
 }
 
-type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & ButtonStyleOptions
+type ButtonProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'size'> &
+  ButtonStyleOptions
 
 export function Button({
   children,

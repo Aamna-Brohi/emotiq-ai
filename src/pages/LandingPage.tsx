@@ -13,7 +13,7 @@ import {
 } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { Badge } from '../components/ui/Badge'
-import { buttonStyles } from '../components/ui/Button'
+import { buttonStyles } from '../components/ui/buttonStyles'
 import { Card } from '../components/ui/Card'
 import { Container } from '../components/ui/Container'
 

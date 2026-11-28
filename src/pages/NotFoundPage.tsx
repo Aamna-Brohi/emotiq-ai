@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { buttonStyles } from '../components/ui/Button'
+import { buttonStyles } from '../components/ui/buttonStyles'
 import { Container } from '../components/ui/Container'
 
 export function NotFoundPage() {

@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Menu, X } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { Brand } from '../ui/Brand'
-import { buttonStyles } from '../ui/Button'
+import { buttonStyles } from '../ui/buttonStyles'
 
 const links = [
   { label: 'Home', href: '/' },

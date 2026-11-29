@@ -25,6 +25,43 @@ function errorMessage(error: unknown): string {
   return error instanceof Error ? error.message : 'Unexpected server error.'
 }
 
+async function rollbackTeacherCreation(
+  adminClient: ReturnType<typeof createClient>,
+  userId: string,
+  teacherId: string | null,
+  schoolId: string,
+): Promise<string[]> {
+  const failures: string[] = []
+
+  if (teacherId) {
+    const { error } = await adminClient
+      .from('classes')
+      .update({ teacher_id: null })
+      .eq('school_id', schoolId)
+      .eq('teacher_id', teacherId)
+    if (error) failures.push('class assignment')
+
+    const { error: teacherError } = await adminClient
+      .from('teachers')
+      .delete()
+      .eq('id', teacherId)
+      .eq('school_id', schoolId)
+    if (teacherError) failures.push('teacher record')
+  }
+
+  const { error: profileError } = await adminClient
+    .from('profiles')
+    .delete()
+    .eq('id', userId)
+    .eq('school_id', schoolId)
+  if (profileError) failures.push('profile')
+
+  const { error: userError } = await adminClient.auth.admin.deleteUser(userId)
+  if (userError) failures.push('authentication account')
+
+  return failures
+}
+
 function isPayload(value: unknown): value is CreateTeacherPayload {
   if (typeof value !== 'object' || value === null) return false
   const candidate = value as Record<string, unknown>
@@ -124,6 +161,7 @@ Deno.serve(async (request: Request) => {
   }
 
   const newUserId = createdUser.user.id
+  let createdTeacherId: string | null = null
   try {
     const { error: insertProfileError } = await adminClient.from('profiles').insert({
       id: newUserId,
@@ -131,7 +169,9 @@ Deno.serve(async (request: Request) => {
       school_id: adminProfile.school_id,
       full_name: payload.name.trim(),
     })
-    if (insertProfileError) throw insertProfileError
+    if (insertProfileError) {
+      throw new Error('The teacher profile could not be created. Please try again.')
+    }
 
     const { data: teacher, error: insertTeacherError } = await adminClient
       .from('teachers')
@@ -144,7 +184,10 @@ Deno.serve(async (request: Request) => {
       })
       .select('id')
       .single()
-    if (insertTeacherError) throw insertTeacherError
+    if (insertTeacherError) {
+      throw new Error('The teacher record could not be created. Please try again.')
+    }
+    createdTeacherId = teacher.id
 
     if (payload.classId) {
       const { data: assignedClass, error: assignError } = await adminClient
@@ -155,18 +198,28 @@ Deno.serve(async (request: Request) => {
         .is('teacher_id', null)
         .select('id')
         .maybeSingle()
-      if (assignError) throw assignError
-      if (!assignedClass) throw new Error('That class was just assigned to another teacher. Choose another class.')
+      if (assignError) {
+        throw new Error('The selected class could not be assigned. Refresh the form and try again.')
+      }
+      if (!assignedClass) {
+        throw new Error('That class is no longer available. Refresh the teacher form and choose another class.')
+      }
     }
 
     return jsonResponse({ teacherId: teacher.id, profileId: newUserId }, 201)
   } catch (operationError: unknown) {
-    const { error: cleanupError } = await adminClient.auth.admin.deleteUser(newUserId)
-    const cleanupNote = cleanupError
-      ? ` The new account could not be removed automatically: ${cleanupError.message}`
+    const cleanupFailures = await rollbackTeacherCreation(
+      adminClient,
+      newUserId,
+      createdTeacherId,
+      adminProfile.school_id,
+    )
+    const cleanupNote = cleanupFailures.length
+      ? ` Cleanup could not remove: ${cleanupFailures.join(', ')}.`
       : ''
+    const message = errorMessage(operationError)
     return jsonResponse({
-      error: `${errorMessage(operationError)}${cleanupNote}`,
-    }, 400)
+      error: `${message}${cleanupNote}`,
+    }, message.includes('no longer available') ? 409 : 400)
   }
 })

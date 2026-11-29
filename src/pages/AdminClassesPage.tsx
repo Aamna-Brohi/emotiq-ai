@@ -108,6 +108,8 @@ export function AdminClassesPage() {
       await loadData()
     } catch (saveError: unknown) {
       setError(getFriendlyAuthError(saveError))
+      setLoading(true)
+      await loadData()
     } finally {
       setSaving(false)
     }
@@ -197,7 +199,7 @@ export function AdminClassesPage() {
               </select>
             </label>
             <label className="grid gap-2 text-base font-medium text-charcoal sm:col-span-2">
-              Assigned teacher
+              Teacher
               <select
                 className="h-11 rounded-xl border border-softgray bg-white px-3 text-base focus-visible:outline-2 focus-visible:outline-charcoal"
                 value={form.teacherId}

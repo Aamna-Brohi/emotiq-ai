@@ -15,6 +15,7 @@ export type SchoolClass = Database['public']['Tables']['classes']['Row'] & {
 
 export type SchoolTeacher = Database['public']['Tables']['teachers']['Row'] & {
   assigned_class: string | null
+  assigned_class_id: string | null
 }
 
 export type SchoolProfileInput = {
@@ -112,26 +113,33 @@ export async function listSchoolTeachers(schoolId: string): Promise<SchoolTeache
     client.from('teachers').select('*').eq('school_id', schoolId).order('name'),
     client
       .from('classes')
-      .select('grade,section,teacher_id')
+      .select('id,grade,section,teacher_id')
       .eq('school_id', schoolId),
   ])
   if (teachersResult.error) throw teachersResult.error
   if (classesResult.error) throw classesResult.error
 
-  const assignedClasses = new Map<string, string>()
+  const assignedClasses = new Map<string, { id: string; label: string }>()
   for (const schoolClass of classesResult.data) {
     if (schoolClass.teacher_id) {
       assignedClasses.set(
         schoolClass.teacher_id,
-        `${schoolClass.grade}${schoolClass.section ? ` · ${schoolClass.section}` : ''}`,
+        {
+          id: schoolClass.id,
+          label: `Grade ${schoolClass.grade}${schoolClass.section ? ` · ${schoolClass.section}` : ''}`,
+        },
       )
     }
   }
 
-  return teachersResult.data.map((teacher) => ({
-    ...teacher,
-    assigned_class: assignedClasses.get(teacher.id) ?? null,
-  }))
+  return teachersResult.data.map((teacher) => {
+    const assignedClass = assignedClasses.get(teacher.id)
+    return {
+      ...teacher,
+      assigned_class: assignedClass?.label ?? null,
+      assigned_class_id: assignedClass?.id ?? null,
+    }
+  })
 }
 
 export async function listUnassignedClasses(
@@ -149,18 +157,74 @@ export async function saveSchoolClass(
 ): Promise<void> {
   const client = getSupabaseClient()
   const values = {
-    school_id: schoolId,
     grade: input.grade,
     section: input.section || null,
     student_count: input.student_count,
     lesson_duration: input.lesson_duration,
-    teacher_id: input.teacher_id,
   }
 
-  const result = classId
-    ? await client.from('classes').update(values).eq('id', classId).eq('school_id', schoolId)
-    : await client.from('classes').insert(values)
-  if (result.error) throw result.error
+  let targetClassId = classId
+  if (targetClassId) {
+    const { data, error } = await client
+      .from('classes')
+      .update(values)
+      .eq('id', targetClassId)
+      .eq('school_id', schoolId)
+      .select('id')
+      .maybeSingle()
+    if (error) throw error
+    if (!data) throw new Error('That class could not be found in your school.')
+  } else {
+    const { data, error } = await client
+      .from('classes')
+      .insert({
+        ...values,
+        school_id: schoolId,
+        teacher_id: null,
+      })
+      .select('id')
+      .single()
+    if (error) throw error
+    targetClassId = data.id
+  }
+
+  if (!targetClassId) {
+    throw new Error('The class could not be saved. Please try again.')
+  }
+
+  const { error: assignmentError } = await client.rpc('assign_class_teacher', {
+    p_school_id: schoolId,
+    p_class_id: targetClassId,
+    p_teacher_id: input.teacher_id,
+  })
+  if (assignmentError) {
+    if (!classId && targetClassId) {
+      const { error: cleanupError } = await client
+        .from('classes')
+        .delete()
+        .eq('id', targetClassId)
+        .eq('school_id', schoolId)
+      if (cleanupError) {
+        throw new Error(
+          `The class was created, but its teacher could not be assigned. The class could not be removed: ${cleanupError.message}`,
+        )
+      }
+    }
+    throw assignmentError
+  }
+}
+
+export async function assignSchoolTeacherToClass(
+  schoolId: string,
+  classId: string | null,
+  teacherId: string,
+): Promise<void> {
+  const { error } = await getSupabaseClient().rpc('assign_class_teacher', {
+    p_school_id: schoolId,
+    p_class_id: classId,
+    p_teacher_id: teacherId,
+  })
+  if (error) throw error
 }
 
 export async function deleteSchoolClass(

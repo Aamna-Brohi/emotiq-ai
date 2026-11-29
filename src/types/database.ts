@@ -150,6 +150,14 @@ export type Database = {
       current_school_id: { Args: Record<string, never>; Returns: string | null }
       current_role_name: { Args: Record<string, never>; Returns: string | null }
       current_teacher_id: { Args: Record<string, never>; Returns: string | null }
+      assign_class_teacher: {
+        Args: {
+          p_school_id: string
+          p_class_id: string | null
+          p_teacher_id: string | null
+        }
+        Returns: undefined
+      }
     }
     Enums: Record<string, never>
     CompositeTypes: Record<string, never>

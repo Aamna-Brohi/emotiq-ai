@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
 import { Menu, X } from 'lucide-react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { Brand } from '../ui/Brand'
 import { buttonStyles } from '../ui/buttonStyles'
+import { useAuth } from '../../contexts/useAuth'
+import { getFriendlyAuthError } from '../../services/auth'
 
 const links = [
   { label: 'Home', href: '/' },
@@ -11,12 +13,28 @@ const links = [
 ]
 
 export function Navbar() {
+  const navigate = useNavigate()
+  const { session, profile, signOut } = useAuth()
   const [menuOpen, setMenuOpen] = useState(false)
+  const [logoutError, setLogoutError] = useState('')
   const menuButtonRef = useRef<HTMLButtonElement>(null)
 
   function closeMenu() {
     setMenuOpen(false)
   }
+
+  async function handleSignOut() {
+    setLogoutError('')
+    try {
+      await signOut()
+      closeMenu()
+      navigate('/')
+    } catch (signOutError: unknown) {
+      setLogoutError(getFriendlyAuthError(signOutError))
+    }
+  }
+
+  const workspacePath = profile?.role === 'admin' ? '/admin' : '/teacher'
 
   useEffect(() => {
     if (!menuOpen) return
@@ -50,18 +68,46 @@ export function Navbar() {
         </nav>
 
         <div className="hidden items-center gap-3 md:flex">
-          <Link
-            to="/login"
-            className={buttonStyles({
-              variant: 'ghost',
-              className: 'text-white hover:bg-white/10 focus-visible:outline-white',
-            })}
-          >
-            Log in
-          </Link>
-          <Link to="/signup" className={buttonStyles({ variant: 'secondary' })}>
-            Get Started
-          </Link>
+          {session ? (
+            <>
+              {profile && (
+                <Link
+                  to={workspacePath}
+                  className={buttonStyles({
+                    variant: 'ghost',
+                    className: 'text-white hover:bg-white/10 focus-visible:outline-white',
+                  })}
+                >
+                  Workspace
+                </Link>
+              )}
+              <button
+                type="button"
+                className={buttonStyles({
+                  variant: 'secondary',
+                  className: 'cursor-pointer',
+                })}
+                onClick={() => void handleSignOut()}
+              >
+                Log out
+              </button>
+            </>
+          ) : (
+            <>
+              <Link
+                to="/login"
+                className={buttonStyles({
+                  variant: 'ghost',
+                  className: 'text-white hover:bg-white/10 focus-visible:outline-white',
+                })}
+              >
+                Log in
+              </Link>
+              <Link to="/signup" className={buttonStyles({ variant: 'secondary' })}>
+                Get Started
+              </Link>
+            </>
+          )}
         </div>
 
         <button
@@ -93,25 +139,56 @@ export function Navbar() {
           </a>
         ))}
         <div className="mt-3 grid grid-cols-2 gap-3">
-          <Link
-            to="/login"
-            className={buttonStyles({
-              variant: 'ghost',
-              className: 'text-white hover:bg-white/10 focus-visible:outline-white',
-            })}
-            onClick={closeMenu}
-          >
-            Log in
-          </Link>
-          <Link
-            to="/signup"
-            className={buttonStyles({ variant: 'secondary' })}
-            onClick={closeMenu}
-          >
-            Get Started
-          </Link>
+          {session ? (
+            <>
+              {profile && (
+                <Link
+                  to={workspacePath}
+                  className={buttonStyles({ variant: 'secondary' })}
+                  onClick={closeMenu}
+                >
+                  Workspace
+                </Link>
+              )}
+              <button
+                type="button"
+                className={buttonStyles({
+                  variant: 'ghost',
+                  className: 'cursor-pointer text-white hover:bg-white/10',
+                })}
+                onClick={() => void handleSignOut()}
+              >
+                Log out
+              </button>
+            </>
+          ) : (
+            <>
+              <Link
+                to="/login"
+                className={buttonStyles({
+                  variant: 'ghost',
+                  className: 'text-white hover:bg-white/10 focus-visible:outline-white',
+                })}
+                onClick={closeMenu}
+              >
+                Log in
+              </Link>
+              <Link
+                to="/signup"
+                className={buttonStyles({ variant: 'secondary' })}
+                onClick={closeMenu}
+              >
+                Get Started
+              </Link>
+            </>
+          )}
         </div>
       </nav>
+      {logoutError && (
+        <p className="px-5 pb-3 text-center text-base text-white" role="alert">
+          {logoutError}
+        </p>
+      )}
     </header>
   )
 }

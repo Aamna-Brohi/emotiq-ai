@@ -37,6 +37,16 @@ supabase/
   migrations/
 ```
 
+## Supabase setup
+
+1. Create a Supabase project.
+2. In the Supabase SQL Editor, run `supabase/migrations/001_init.sql`.
+3. Then run `supabase/seed.sql` to add the 40 curriculum topics.
+4. Copy `.env.example` to `.env.local` and set `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` from the project API settings. These are the public project URL and anon/publishable key; never put a service-role key in the frontend.
+5. In Supabase Authentication settings, set the site URL and allowed redirect URLs for your local and deployed app.
+
+If email confirmation is enabled, new administrators must confirm their email and then log in. EMOTIQ creates their school and admin profile after their first authenticated session.
+
 ## Getting started
 
 Requirements: Node.js and npm.
@@ -44,6 +54,12 @@ Requirements: Node.js and npm.
 ```bash
 npm install
 npm run dev
+```
+
+On Windows PowerShell, create the local environment file with:
+
+```powershell
+Copy-Item .env.example .env.local
 ```
 
 Open the local URL printed by Vite. To create a production build:
@@ -54,4 +70,4 @@ npm run build
 
 ## Status
 
-The responsive marketing site, reusable UI components, and placeholder login and signup forms are in place. Authentication, Supabase, and server-side Gemini integration are not connected yet. The login and signup forms do not send or store information.
+The marketing site, reusable UI components, Supabase schema and seeded curriculum, and administrator/teacher authentication flows are in place. Admin and teacher workspaces are placeholders. Server-side Gemini integration and lesson planning workflows are not connected yet.

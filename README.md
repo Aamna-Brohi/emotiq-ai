@@ -15,6 +15,7 @@ Schools often lack a structured EI curriculum, teachers have limited time to pre
 - Tailwind CSS v4 with the official `@tailwindcss/vite` plugin
 - React Router
 - Lucide React
+- Local Fraunces and DM Sans fonts via `@fontsource-variable`
 
 ## Project structure
 

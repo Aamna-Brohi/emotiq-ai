@@ -18,20 +18,20 @@ export function Input({
 
   return (
     <div className="grid gap-2">
-      <label className="text-sm font-medium text-charcoal" htmlFor={inputId}>
+      <label className="text-base font-medium text-charcoal" htmlFor={inputId}>
         {label}
       </label>
       <input
         id={inputId}
-        className={`w-full rounded-xl border bg-white px-4 py-3 text-sm text-charcoal outline-none transition placeholder:text-darkgray/60 focus:border-charcoal focus:ring-2 focus:ring-charcoal/10 ${
-          error ? 'border-red-700' : 'border-softgray'
+        className={`min-h-11 w-full rounded-xl border bg-white px-4 py-3 text-base text-charcoal outline-none transition placeholder:text-darkgray/60 focus:border-charcoal focus:ring-2 focus:ring-charcoal/10 ${
+          error ? 'border-charcoal' : 'border-softgray'
         } ${className}`}
         aria-invalid={error ? true : undefined}
         aria-describedby={error ? errorId : undefined}
         {...props}
       />
       {error && (
-        <p id={errorId} className="text-sm text-red-700">
+        <p id={errorId} className="text-base text-darkgray">
           {error}
         </p>
       )}

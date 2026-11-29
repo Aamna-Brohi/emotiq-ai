@@ -7,7 +7,6 @@ import {
   HeartHandshake,
   MessageCircle,
   Scale,
-  Sparkles,
   UsersRound,
   type LucideIcon,
 } from 'lucide-react'
@@ -22,25 +21,25 @@ const challenges: { icon: LucideIcon; title: string; description: string }[] = [
     icon: ClipboardList,
     title: 'No structured EI curriculum',
     description:
-      'Social-emotional learning can be hard to sustain without a clear, connected plan across grades.',
+      'Many schools lack a shared sequence for teaching EI across grade levels.',
   },
   {
     icon: Compass,
     title: 'Limited teacher preparation',
     description:
-      'Teachers need practical lesson plans that are ready to use, not another resource to assemble.',
+      'Teachers have limited time to turn EI goals into ready-to-deliver activities.',
   },
   {
     icon: UsersRound,
     title: 'Age-appropriate challenges',
     description:
-      'A young learner and a teenager need different ways to understand and practice the same skills.',
+      'KG pupils and Grade 10 students need different language, examples, and practice.',
   },
   {
     icon: BookOpenCheck,
     title: 'No curriculum records',
     description:
-      'Without shared records, it is difficult for school leaders to see what has been taught and when.',
+      'Without shared records, administrators cannot see which lessons teams have delivered.',
   },
 ]
 
@@ -124,11 +123,11 @@ const audiences = [
 export function LandingPage() {
   return (
     <>
-      <section className="overflow-hidden py-16 sm:py-24 lg:py-28">
+      <section className="overflow-hidden py-12 md:py-20">
         <Container className="grid items-center gap-14 lg:grid-cols-[1.1fr_0.9fr] lg:gap-16">
           <div>
             <Badge className="mb-6 bg-white">Emotional intelligence for schools</Badge>
-            <h1 className="max-w-3xl text-4xl leading-[1.1] font-semibold tracking-tight text-charcoal sm:text-5xl lg:text-6xl">
+            <h1 className="max-w-3xl text-4xl leading-[1.05] font-semibold tracking-tight text-charcoal md:text-6xl">
               Emotional Intelligence, Every School Day.
             </h1>
             <p className="mt-6 max-w-2xl text-lg leading-8 text-darkgray">
@@ -147,18 +146,18 @@ export function LandingPage() {
                 See How It Works
               </a>
             </div>
-            <p className="mt-5 text-sm text-darkgray">
-              A shared approach to social-emotional learning, built for school life.
+            <p className="mt-5 max-w-2xl text-base leading-7 text-darkgray">
+              Plan EI lessons, record classroom delivery, and review curriculum coverage across grades.
             </p>
           </div>
 
-          <Card className="relative mx-auto w-full max-w-xl p-6 sm:p-8">
+          <Card className="relative mx-auto w-full max-w-xl p-5 md:p-6">
             <div className="flex items-start justify-between gap-5">
               <div>
-                <p className="text-sm font-medium text-darkgray">Lesson preview</p>
-                <h2 className="mt-2 text-2xl font-semibold tracking-tight text-charcoal">
+                <p className="text-base font-medium text-darkgray">Lesson example</p>
+                <h3 className="mt-2 text-xl font-semibold tracking-tight text-charcoal">
                   Naming what we feel
-                </h2>
+                </h3>
               </div>
               <div className="rounded-xl bg-ivory p-3 text-charcoal">
                 <Brain aria-hidden="true" className="h-6 w-6" strokeWidth={1.8} />
@@ -170,96 +169,92 @@ export function LandingPage() {
               <Badge>20 minutes</Badge>
             </div>
             <div className="mt-8 space-y-4">
-              <div className="rounded-xl bg-ivory p-4">
-                <p className="text-xs font-semibold uppercase tracking-wide text-darkgray">
+              <div className="rounded-xl bg-ivory p-5 md:p-6">
+                <p className="text-base font-semibold uppercase tracking-wide text-darkgray">
                   Learning goal
                 </p>
-                <p className="mt-2 text-sm leading-6 text-charcoal">
+                <p className="mt-2 text-base leading-7 text-charcoal">
                   Students identify emotions and describe how feelings can show up
                   in everyday situations.
                 </p>
               </div>
               <div className="grid gap-3 sm:grid-cols-2">
-                <div className="rounded-xl border border-softgray p-4">
-                  <p className="text-sm font-semibold text-charcoal">Reflect</p>
-                  <p className="mt-1 text-sm leading-5 text-darkgray">
+                <div className="rounded-xl border border-softgray p-5 md:p-6">
+                  <p className="text-base font-semibold text-charcoal">Reflect</p>
+                  <p className="mt-1 text-base leading-7 text-darkgray">
                     Notice the feeling before reacting.
                   </p>
                 </div>
-                <div className="rounded-xl border border-softgray p-4">
-                  <p className="text-sm font-semibold text-charcoal">Practice</p>
-                  <p className="mt-1 text-sm leading-5 text-darkgray">
+                <div className="rounded-xl border border-softgray p-5 md:p-6">
+                  <p className="text-base font-semibold text-charcoal">Practice</p>
+                  <p className="mt-1 text-base leading-7 text-darkgray">
                     Share a strategy that helps.
                   </p>
                 </div>
               </div>
             </div>
-            <div className="mt-6 flex items-center gap-2 border-t border-softgray pt-5 text-sm text-darkgray">
-              <Sparkles aria-hidden="true" className="h-4 w-4 text-charcoal" />
-              Thoughtfully shaped for the age group
-            </div>
           </Card>
         </Container>
       </section>
 
-      <section className="bg-white py-20 sm:py-24" aria-labelledby="challenge-heading">
+      <section className="bg-white py-12 md:py-20" aria-labelledby="challenge-heading">
         <Container>
           <div className="mx-auto max-w-2xl text-center">
-            <p className="text-sm font-semibold uppercase tracking-[0.12em] text-darkgray">
+            <p className="text-base font-semibold uppercase tracking-[0.12em] text-darkgray">
               The challenge
             </p>
             <h2
               id="challenge-heading"
-              className="mt-3 text-3xl font-semibold tracking-tight text-charcoal sm:text-4xl"
+              className="mt-3 text-3xl font-semibold tracking-tight text-charcoal md:text-4xl"
             >
-              Good intentions need a plan.
+              EI learning needs a shared plan across grades.
             </h2>
-            <p className="mt-4 leading-7 text-darkgray">
-              Schools want students to thrive, but making EI learning consistent
-              across a school day takes time, structure, and shared visibility.
+            <p className="mt-4 text-base leading-7 text-darkgray">
+              Planning, delivering, and tracking social-emotional learning across
+              grades takes time. EMOTIQ brings those school tasks into one workflow.
             </p>
           </div>
           <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {challenges.map(({ icon: Icon, title, description }) => (
-              <Card key={title} className="p-6">
+              <Card key={title} className="p-5 md:p-6">
                 <div className="mb-5 inline-flex rounded-xl bg-ivory p-3 text-charcoal">
                   <Icon aria-hidden="true" className="h-5 w-5" strokeWidth={1.8} />
                 </div>
-                <h3 className="text-lg font-semibold leading-6 text-charcoal">{title}</h3>
-                <p className="mt-3 text-sm leading-6 text-darkgray">{description}</p>
+                <h3 className="text-xl font-semibold leading-7 text-charcoal">{title}</h3>
+                <p className="mt-3 text-base leading-7 text-darkgray">{description}</p>
               </Card>
             ))}
           </div>
         </Container>
       </section>
 
-      <section className="py-20 sm:py-24" aria-labelledby="competencies-heading">
+      <section className="py-12 md:py-20" aria-labelledby="competencies-heading">
         <Container>
           <div className="max-w-2xl">
-            <p className="text-sm font-semibold uppercase tracking-[0.12em] text-darkgray">
+            <p className="text-base font-semibold uppercase tracking-[0.12em] text-darkgray">
               What students practice
             </p>
             <h2
               id="competencies-heading"
-              className="mt-3 text-3xl font-semibold tracking-tight text-charcoal sm:text-4xl"
+              className="mt-3 text-3xl font-semibold tracking-tight text-charcoal md:text-4xl"
             >
-              Five skills for a more connected classroom.
+              Five skills students can practice every day.
             </h2>
-            <p className="mt-4 leading-7 text-darkgray">
+            <p className="mt-4 text-base leading-7 text-darkgray">
               A balanced EI curriculum helps students understand themselves,
               connect with others, and make considered choices.
             </p>
           </div>
           <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
             {competencies.map(({ icon: Icon, title, description }) => (
-              <Card key={title} className="p-5">
+              <Card key={title} className="p-5 md:p-6">
                 <Icon
                   aria-hidden="true"
                   className="mb-5 h-6 w-6 text-charcoal"
                   strokeWidth={1.8}
                 />
-                <h3 className="text-base font-semibold leading-6 text-charcoal">{title}</h3>
-                <p className="mt-2 text-sm leading-6 text-darkgray">{description}</p>
+                <h3 className="text-xl font-semibold leading-7 text-charcoal">{title}</h3>
+                <p className="mt-2 text-base leading-7 text-darkgray">{description}</p>
               </Card>
             ))}
           </div>
@@ -268,17 +263,17 @@ export function LandingPage() {
 
       <section
         id="how-it-works"
-        className="scroll-mt-24 bg-white py-20 sm:py-24"
+        className="scroll-mt-24 bg-white py-12 md:py-20"
         aria-labelledby="steps-heading"
       >
         <Container>
           <div className="mx-auto max-w-2xl text-center">
-            <p className="text-sm font-semibold uppercase tracking-[0.12em] text-darkgray">
-              A clear path forward
+            <p className="text-base font-semibold uppercase tracking-[0.12em] text-darkgray">
+              Four steps for school-wide EI planning
             </p>
             <h2
               id="steps-heading"
-              className="mt-3 text-3xl font-semibold tracking-tight text-charcoal sm:text-4xl"
+              className="mt-3 text-3xl font-semibold tracking-tight text-charcoal md:text-4xl"
             >
               From school setup to classroom practice.
             </h2>
@@ -286,14 +281,14 @@ export function LandingPage() {
           <ol className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {steps.map(({ number, title, description }) => (
               <li key={number}>
-                <Card className="h-full p-6">
-                  <span className="text-sm font-semibold tracking-[0.12em] text-darkgray">
+                <Card className="h-full p-5 md:p-6">
+                  <span className="text-base font-semibold tracking-[0.12em] text-darkgray">
                     {number}
                   </span>
-                  <h3 className="mt-5 text-lg font-semibold leading-6 text-charcoal">
+                  <h3 className="mt-5 text-xl font-semibold leading-7 text-charcoal">
                     {title}
                   </h3>
-                  <p className="mt-3 text-sm leading-6 text-darkgray">{description}</p>
+                  <p className="mt-3 text-base leading-7 text-darkgray">{description}</p>
                 </Card>
               </li>
             ))}
@@ -303,34 +298,34 @@ export function LandingPage() {
 
       <section
         id="features"
-        className="scroll-mt-24 py-20 sm:py-24"
+        className="scroll-mt-24 py-12 md:py-20"
         aria-labelledby="features-heading"
       >
         <Container>
           <div className="mx-auto max-w-2xl text-center">
-            <p className="text-sm font-semibold uppercase tracking-[0.12em] text-darkgray">
-              Designed for the whole school
+            <p className="text-base font-semibold uppercase tracking-[0.12em] text-darkgray">
+              For school leaders and teachers
             </p>
             <h2
               id="features-heading"
-              className="mt-3 text-3xl font-semibold tracking-tight text-charcoal sm:text-4xl"
+              className="mt-3 text-3xl font-semibold tracking-tight text-charcoal md:text-4xl"
             >
               Support for leaders and teachers.
             </h2>
           </div>
           <div className="mt-12 grid gap-5 lg:grid-cols-2">
             {audiences.map(({ icon: Icon, title, description, points }) => (
-              <Card key={title} className="p-7 sm:p-8">
+              <Card key={title} className="p-5 md:p-6">
                 <div className="flex items-center gap-3">
                   <div className="rounded-xl bg-ivory p-3 text-charcoal">
                     <Icon aria-hidden="true" className="h-5 w-5" strokeWidth={1.8} />
                   </div>
                   <h3 className="text-xl font-semibold text-charcoal">{title}</h3>
                 </div>
-                <p className="mt-5 max-w-xl leading-7 text-darkgray">{description}</p>
+                <p className="mt-5 max-w-xl text-base leading-7 text-darkgray">{description}</p>
                 <ul className="mt-6 grid gap-3">
                   {points.map((point) => (
-                    <li key={point} className="flex gap-3 text-sm text-charcoal">
+                    <li key={point} className="flex gap-3 text-base leading-7 text-charcoal">
                       <span
                         aria-hidden="true"
                         className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-charcoal"
@@ -345,18 +340,18 @@ export function LandingPage() {
         </Container>
       </section>
 
-      <section className="px-5 pb-20 sm:px-8 sm:pb-24 lg:px-10" aria-labelledby="cta-heading">
-        <Container className="max-w-7xl rounded-3xl bg-charcoal px-7 py-12 text-center sm:px-12 sm:py-16">
-          <p className="text-sm font-semibold uppercase tracking-[0.12em] text-white/65">
-            Start building a shared practice
+      <section className="pb-12 md:pb-20" aria-labelledby="cta-heading">
+        <Container className="max-w-7xl rounded-3xl bg-charcoal px-5 py-12 text-center md:px-6 md:py-16">
+          <p className="text-base font-semibold uppercase tracking-[0.12em] text-white/75">
+            For your school
           </p>
           <h2
             id="cta-heading"
-            className="mx-auto mt-3 max-w-3xl text-3xl font-semibold tracking-tight text-white sm:text-4xl"
+            className="mx-auto mt-3 max-w-3xl text-3xl font-semibold tracking-tight text-white md:text-4xl"
           >
             Make emotional intelligence part of every school day.
           </h2>
-          <p className="mx-auto mt-4 max-w-2xl leading-7 text-white/75">
+          <p className="mx-auto mt-4 max-w-2xl text-base leading-7 text-white/75">
             Give teachers practical support and give your school a clear view of
             learning across every grade.
           </p>

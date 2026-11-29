@@ -19,16 +19,16 @@ export function AuthPage({ mode }: AuthPageProps) {
   }
 
   return (
-    <section className="py-16 sm:py-24">
+    <section className="py-12 md:py-20">
       <Container>
-        <Card className="mx-auto max-w-lg p-7 sm:p-10">
-          <p className="mb-3 text-sm font-semibold uppercase tracking-[0.12em] text-darkgray">
-            {isSignup ? 'For your school' : 'Welcome back'}
+        <Card className="mx-auto max-w-2xl p-5 md:p-6">
+          <p className="mb-3 text-base font-semibold uppercase tracking-[0.12em] text-darkgray">
+            {isSignup ? 'For your school' : 'School administrator sign-in'}
           </p>
-          <h1 className="text-3xl font-semibold tracking-tight text-charcoal">
+          <h1 className="text-4xl leading-tight font-semibold tracking-tight text-charcoal md:text-6xl">
             {isSignup ? 'Create your school account' : 'Log in to EMOTIQ'}
           </h1>
-          <p className="mt-3 text-sm leading-6 text-darkgray">
+          <p className="mt-3 text-base leading-7 text-darkgray">
             {isSignup
               ? 'Get your school ready to plan and track emotional intelligence lessons.'
               : 'Sign in to continue to your school’s EI curriculum workspace.'}
@@ -37,7 +37,12 @@ export function AuthPage({ mode }: AuthPageProps) {
           <form className="mt-8 grid gap-5" onSubmit={handleSubmit}>
             {isSignup && (
               <>
-                <Input label="School name" name="schoolName" autoComplete="organization" required />
+                <Input
+                  label="School name"
+                  name="schoolName"
+                  autoComplete="organization"
+                  required
+                />
                 <Input label="Your name" name="name" autoComplete="name" required />
               </>
             )}
@@ -61,15 +66,18 @@ export function AuthPage({ mode }: AuthPageProps) {
           </form>
 
           {notice && (
-            <p className="mt-4 rounded-lg bg-ivory p-3 text-sm text-darkgray" role="status">
+            <p
+              className="mt-4 rounded-lg bg-ivory p-3 text-base leading-7 text-darkgray"
+              role="status"
+            >
               {notice}
             </p>
           )}
 
-          <p className="mt-6 text-center text-sm text-darkgray">
+          <p className="mt-6 text-center text-base text-darkgray">
             {isSignup ? 'Already have an account?' : 'New to EMOTIQ?'}{' '}
             <Link
-              className="font-semibold text-charcoal underline underline-offset-4"
+              className="inline-flex min-h-11 items-center rounded-sm px-1 font-semibold text-charcoal underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-charcoal"
               to={isSignup ? '/login' : '/signup'}
             >
               {isSignup ? 'Log in' : 'Get Started'}

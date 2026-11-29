@@ -54,6 +54,19 @@ export async function fetchTopicsForBand(
   return data
 }
 
+export async function fetchTopicById(
+  topicId: string,
+): Promise<CurriculumTopic | null> {
+  const { data, error } = await getSupabaseClient()
+    .from('curriculum_topics')
+    .select('*')
+    .eq('id', topicId)
+    .maybeSingle()
+
+  if (error) throw error
+  return data
+}
+
 export async function getSuggestion({
   classId,
   band,

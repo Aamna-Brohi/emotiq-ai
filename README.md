@@ -47,6 +47,19 @@ supabase/
 
 If email confirmation is enabled, new administrators must confirm their email and then log in. EMOTIQ creates their school and admin profile after their first authenticated session.
 
+## Gemini lesson generation
+
+The lesson generator runs as a Supabase Edge Function. Set the Gemini API key as a server-side function secret; do not add it to `.env.local` or frontend code. Supabase provides the function's Supabase URL and service-role key automatically.
+
+```bash
+supabase login
+supabase link --project-ref YOUR_PROJECT_REF
+supabase secrets set GEMINI_API_KEY=YOUR_GEMINI_API_KEY
+supabase functions deploy generate-lesson
+```
+
+The function defaults to `gemini-4-hydrogen`. Set `GEMINI_MODEL` to change the primary model, and optionally set `GEMINI_FALLBACK_MODELS` to a comma-separated list of fallback models. The function tries at most two models before returning a curriculum-based starter lesson.
+
 ## Getting started
 
 Requirements: Node.js and npm.
@@ -70,4 +83,4 @@ npm run build
 
 ## Status
 
-The marketing site, reusable UI components, Supabase schema and seeded curriculum, and administrator/teacher authentication flows are in place. Admin and teacher workspaces are placeholders. Server-side Gemini integration and lesson planning workflows are not connected yet.
+The marketing site, Supabase schema and seeded curriculum, administrator and teacher workspaces, curriculum suggestions, and server-side Gemini lesson generation are in place. Teachers can generate, edit, save, and approve lesson plans.

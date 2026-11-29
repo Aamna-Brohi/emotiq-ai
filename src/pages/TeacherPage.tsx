@@ -5,6 +5,7 @@ import { Button } from '../components/ui/Button'
 import { Card } from '../components/ui/Card'
 import { EmptyState, ErrorState, LoadingState, PageHeader } from '../components/ui/DashboardStates'
 import { Input } from '../components/ui/Input'
+import { TeacherLessonList } from '../components/teacher/TeacherLessonList'
 import { useAuth } from '../contexts/useAuth'
 import {
   fetchTopicsForBand,
@@ -17,6 +18,7 @@ import {
 } from '../services/curriculum'
 import { getFriendlyAuthError } from '../services/auth'
 import { getTeacherWorkspace, type TeacherWorkspace } from '../services/teacher'
+import { listTeacherLessons, type TeacherLesson } from '../services/lessons'
 
 type ClassCurriculum = {
   classId: string
@@ -40,6 +42,10 @@ export function TeacherPage() {
   const [loading, setLoading] = useState(true)
   const [workspaceError, setWorkspaceError] = useState('')
   const [workspaceRetry, setWorkspaceRetry] = useState(0)
+  const [recentLessons, setRecentLessons] = useState<TeacherLesson[]>([])
+  const [recentLoading, setRecentLoading] = useState(true)
+  const [recentError, setRecentError] = useState('')
+  const [recentRetry, setRecentRetry] = useState(0)
   const [selectedClassId, setSelectedClassId] = useState('')
   const [curriculum, setCurriculum] = useState<ClassCurriculum | null>(null)
   const [curriculumError, setCurriculumError] = useState<{ classId: string; message: string } | null>(null)
@@ -65,6 +71,28 @@ export function TeacherPage() {
   useEffect(() => {
     void loadWorkspace()
   }, [loadWorkspace, workspaceRetry])
+
+  const teacherId = workspace?.teacher.id
+  useEffect(() => {
+    if (!teacherId) return
+    const assignedTeacherId = teacherId
+    let active = true
+    async function loadRecentLessons() {
+      try {
+        const lessons = await listTeacherLessons(assignedTeacherId, 4)
+        if (active) setRecentLessons(lessons)
+      } catch (loadError: unknown) {
+        if (active) setRecentError(getFriendlyAuthError(loadError))
+      } finally {
+        if (active) setRecentLoading(false)
+      }
+    }
+
+    void loadRecentLessons()
+    return () => {
+      active = false
+    }
+  }, [recentRetry, teacherId])
 
   const activeClass = useMemo(() => {
     if (!workspace?.classes.length) return null
@@ -458,15 +486,31 @@ export function TeacherPage() {
             </>
           ) : null}
 
-          <section className="mt-6">
-            <h2 className="mb-3 text-card-title-lg text-charcoal">Recent lessons</h2>
-            <EmptyState
-              title="No lessons to show yet"
-              description="Lesson activity will appear here as you plan and deliver EI lessons with your class."
-            />
-          </section>
         </>
       ) : null}
+
+      <section className="mt-6">
+        <h2 className="mb-3 text-card-title-lg text-charcoal">Recent lessons</h2>
+        {recentLoading ? (
+          <LoadingState label="Loading recent lessons" />
+        ) : recentError ? (
+          <ErrorState
+            message={recentError}
+            onRetry={() => {
+              setRecentLoading(true)
+              setRecentError('')
+              setRecentRetry((value) => value + 1)
+            }}
+          />
+        ) : recentLessons.length === 0 ? (
+          <EmptyState
+            title="No lessons to show yet"
+            description="Lessons you save or approve will appear here for quick review."
+          />
+        ) : (
+          <TeacherLessonList lessons={recentLessons} />
+        )}
+      </section>
     </>
   )
 }

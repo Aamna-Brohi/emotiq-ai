@@ -25,7 +25,7 @@ export function buttonStyles({
   className = '',
 }: ButtonStyleOptions = {}) {
   return [
-    'inline-flex min-h-11 items-center justify-center gap-2 rounded-xl font-body text-base font-semibold transition-colors',
+    'inline-flex h-11 min-h-11 items-center justify-center gap-2 rounded-xl font-body text-base font-semibold transition-colors',
     'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-charcoal',
     'disabled:pointer-events-none disabled:opacity-50',
     variants[variant],

@@ -52,7 +52,7 @@ export function Navbar() {
 
   return (
     <header className="sticky top-0 z-50 bg-charcoal text-white shadow-sm">
-      <div className="mx-auto flex max-w-7xl items-center justify-between gap-6 px-5 py-4 sm:px-8 lg:px-10">
+      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
         <Brand light />
 
         <nav className="hidden items-center gap-8 md:flex" aria-label="Main navigation">
@@ -60,7 +60,7 @@ export function Navbar() {
             <a
               key={label}
               href={href}
-              className="inline-flex min-h-11 items-center rounded-sm text-base font-medium text-white/75 transition hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+              className="inline-flex min-h-11 items-center rounded-sm text-sm font-medium text-white/75 transition hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white md:text-base"
             >
               {label}
             </a>

@@ -9,12 +9,12 @@ export function Brand({ light = false }: BrandProps) {
   return (
     <Link
       to="/"
-      className={`inline-flex min-h-11 items-center gap-2.5 rounded-lg text-lg font-bold tracking-[0.12em] ${
+      className={`inline-flex min-h-11 items-center gap-2 rounded-lg text-lg font-semibold tracking-[0.01em] ${
         light ? 'text-white' : 'text-charcoal'
       }`}
       aria-label="EMOTIQ home"
     >
-      <BrainCircuit aria-hidden="true" className="h-6 w-6" strokeWidth={1.8} />
+      <BrainCircuit aria-hidden="true" className="h-5 w-5" strokeWidth={1.8} />
       <span>EMOTIQ</span>
     </Link>
   )

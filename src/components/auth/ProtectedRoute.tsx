@@ -13,7 +13,7 @@ export function ProtectedRoute({ allowedRole }: ProtectedRouteProps) {
 
   if (loading) {
     return (
-      <section className="py-12 md:py-20" aria-busy="true" aria-label="Loading workspace">
+      <section className="py-12 md:py-16" aria-busy="true" aria-label="Loading workspace">
         <Container>
           <Card className="mx-auto max-w-3xl animate-pulse p-5 md:p-6">
             <div className="h-8 w-2/3 rounded-lg bg-softgray" />

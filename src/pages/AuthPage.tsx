@@ -72,23 +72,23 @@ export function AuthPage({ mode }: AuthPageProps) {
   }
 
   return (
-    <section className="py-12 md:py-20">
+    <section className="flex items-center py-12 md:min-h-[calc(100vh-8rem)] md:py-16">
       <Container>
-        <Card className="mx-auto max-w-2xl p-5 md:p-6">
-          <p className="mb-3 text-base font-semibold uppercase tracking-[0.12em] text-darkgray">
+        <Card className={`mx-auto w-full p-6 md:p-8 ${isSignup ? 'max-w-[520px]' : 'max-w-[440px]'}`}>
+          <p className="mb-2 text-xs font-semibold uppercase tracking-[0.08em] text-darkgray">
             {isSignup ? 'For your school' : 'School account sign-in'}
           </p>
-          <h1 className="text-4xl leading-tight font-semibold tracking-tight text-charcoal md:text-6xl">
+          <h1 className="text-2xl leading-tight font-semibold tracking-tight text-charcoal md:text-3xl">
             {isSignup ? 'Create your school account' : 'Log in to EMOTIQ'}
           </h1>
-          <p className="mt-3 text-base leading-7 text-darkgray">
+          <p className="mt-2 text-sm leading-6 text-darkgray md:text-base md:leading-[1.6]">
             {isSignup
               ? 'Set up an administrator account to plan and track emotional intelligence lessons across your school.'
               : 'Sign in to open your school’s emotional intelligence curriculum workspace.'}
           </p>
 
           <form
-            className="mt-8 grid gap-5"
+            className="mt-6 grid gap-4"
             onSubmit={handleSubmit}
             aria-busy={isSubmitting}
           >
@@ -155,7 +155,7 @@ export function AuthPage({ mode }: AuthPageProps) {
 
           {(formError || authError) && (
             <p
-              className="mt-4 rounded-lg border border-softgray bg-white p-3 text-base leading-7 text-charcoal"
+              className="mt-4 rounded-lg border border-softgray bg-white p-3 text-sm leading-6 text-charcoal"
               role="alert"
             >
               {formError || authError}
@@ -164,14 +164,14 @@ export function AuthPage({ mode }: AuthPageProps) {
 
           {message && (
             <p
-              className="mt-4 rounded-lg bg-ivory p-3 text-base leading-7 text-charcoal"
+              className="mt-4 rounded-lg bg-ivory p-3 text-sm leading-6 text-charcoal"
               role="status"
             >
               {message}
             </p>
           )}
 
-          <p className="mt-6 text-center text-base text-darkgray">
+          <p className="mt-4 text-center text-sm text-darkgray">
             {isSignup ? 'Already have a school account?' : 'New to EMOTIQ?'}{' '}
             <Link
               className="inline-flex min-h-11 items-center rounded-sm px-1 font-semibold text-charcoal underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-charcoal"

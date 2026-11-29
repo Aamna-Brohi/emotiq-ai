@@ -1,57 +1,130 @@
-import { LogOut } from 'lucide-react'
-import { Outlet, useNavigate } from 'react-router-dom'
+import { useState } from 'react'
+import {
+  BookOpenCheck,
+  ClipboardList,
+  LayoutDashboard,
+  LogOut,
+  Menu,
+  X,
+} from 'lucide-react'
+import { NavLink, Outlet, useNavigate } from 'react-router-dom'
 import { useAuth } from '../../contexts/useAuth'
 import { getFriendlyAuthError } from '../../services/auth'
 import { Brand } from '../ui/Brand'
 import { buttonStyles } from '../ui/buttonStyles'
-import { Container } from '../ui/Container'
-import { useState } from 'react'
+
+const navigation = [
+  { label: 'Dashboard', path: '/teacher', icon: LayoutDashboard, end: true },
+  { label: 'Lesson Planner', path: '/teacher/planner', icon: BookOpenCheck, end: false },
+  { label: 'My Lessons', path: '/teacher/lessons', icon: ClipboardList, end: false },
+]
 
 export function TeacherShell() {
   const { profile, signOut } = useAuth()
   const navigate = useNavigate()
-  const [error, setError] = useState('')
+  const [sidebarOpen, setSidebarOpen] = useState(false)
+  const [logoutError, setLogoutError] = useState('')
 
   async function handleSignOut() {
-    setError('')
+    setLogoutError('')
     try {
       await signOut()
       navigate('/login', { replace: true })
-    } catch (signOutError: unknown) {
-      setError(getFriendlyAuthError(signOutError))
+    } catch (error: unknown) {
+      setLogoutError(getFriendlyAuthError(error))
     }
   }
 
   return (
-    <div className="min-h-screen bg-ivory">
-      <header className="border-b border-softgray bg-white">
-        <Container className="flex h-16 items-center justify-between">
-          <Brand />
-          <div className="flex items-center gap-3">
-            <span className="hidden text-sm text-darkgray sm:inline">
-              {profile?.full_name}
-            </span>
+    <div className="min-h-screen bg-ivory md:flex">
+      {sidebarOpen && (
+        <button
+          type="button"
+          className="fixed inset-0 z-40 bg-charcoal/50 md:hidden"
+          aria-label="Close navigation"
+          onClick={() => setSidebarOpen(false)}
+        />
+      )}
+      <aside
+        className={`fixed inset-y-0 left-0 z-50 flex w-64 flex-col bg-charcoal p-5 text-white transition-transform duration-200 md:translate-x-0 ${
+          sidebarOpen ? 'translate-x-0' : '-translate-x-full'
+        }`}
+        aria-label="Teacher navigation"
+      >
+        <div className="flex items-center justify-between">
+          <Brand light />
+          <button
+            type="button"
+            className="inline-flex h-11 w-11 items-center justify-center rounded-lg text-white hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-white md:hidden"
+            aria-label="Close navigation"
+            onClick={() => setSidebarOpen(false)}
+          >
+            <X aria-hidden="true" className="h-5 w-5" />
+          </button>
+        </div>
+        <p className="mb-5 mt-8 text-sm font-medium text-white/60">Teacher workspace</p>
+        <nav className="grid gap-1">
+          {navigation.map(({ label, path, icon: Icon, end }) => (
+            <NavLink
+              key={path}
+              to={path}
+              end={end}
+              onClick={() => setSidebarOpen(false)}
+              className={({ isActive }) =>
+                `flex min-h-11 items-center gap-3 rounded-lg px-3 text-base transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white ${
+                  isActive
+                    ? 'bg-white text-charcoal'
+                    : 'text-white/80 hover:bg-white/10 hover:text-white'
+                }`
+              }
+            >
+              <Icon aria-hidden="true" className="h-5 w-5" strokeWidth={1.8} />
+              {label}
+            </NavLink>
+          ))}
+        </nav>
+        <p className="mt-auto text-sm leading-6 text-white/65">
+          Emotional Intelligence, Every School Day.
+        </p>
+      </aside>
+
+      <div className="min-w-0 flex-1 md:ml-64">
+        <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-softgray bg-white px-4 sm:px-6 lg:px-8">
+          <button
+            type="button"
+            className="inline-flex h-11 w-11 items-center justify-center rounded-lg text-charcoal hover:bg-ivory focus-visible:outline-2 focus-visible:outline-charcoal md:hidden"
+            aria-label="Open navigation"
+            aria-expanded={sidebarOpen}
+            onClick={() => setSidebarOpen(true)}
+          >
+            <Menu aria-hidden="true" className="h-5 w-5" />
+          </button>
+          <div className="ml-auto flex items-center gap-3">
+            <p className="hidden text-sm font-semibold text-charcoal sm:block">
+              {profile?.full_name ?? 'Teacher'}
+            </p>
             <button
               type="button"
               className={buttonStyles({ variant: 'secondary', className: 'gap-2' })}
               onClick={() => void handleSignOut()}
             >
               <LogOut aria-hidden="true" className="h-4 w-4" />
-              Log out
+              <span className="hidden sm:inline">Log out</span>
             </button>
           </div>
-        </Container>
-      </header>
-      {error && (
-        <Container>
-          <p className="pt-4 text-sm text-charcoal" role="alert">{error}</p>
-        </Container>
-      )}
-      <main className="py-12 md:py-16">
-        <Container>
+        </header>
+        {logoutError && (
+          <p
+            className="border-b border-softgray bg-white px-4 py-2 text-sm text-charcoal sm:px-6 lg:px-8"
+            role="alert"
+          >
+            {logoutError}
+          </p>
+        )}
+        <main className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6 md:py-10 lg:px-8">
           <Outlet />
-        </Container>
-      </main>
+        </main>
+      </div>
     </div>
   )
 }

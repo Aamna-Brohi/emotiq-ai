@@ -13,6 +13,8 @@ import { AuthPage } from './pages/AuthPage'
 import { LandingPage } from './pages/LandingPage'
 import { NotFoundPage } from './pages/NotFoundPage'
 import { TeacherPage } from './pages/TeacherPage'
+import { TeacherLessonsPage } from './pages/TeacherLessonsPage'
+import { TeacherPlannerPage } from './pages/TeacherPlannerPage'
 
 function App() {
   return (
@@ -37,6 +39,8 @@ function App() {
           <Route element={<ProtectedRoute allowedRole="teacher" />}>
             <Route path="/teacher" element={<TeacherShell />}>
               <Route index element={<TeacherPage />} />
+              <Route path="planner" element={<TeacherPlannerPage />} />
+              <Route path="lessons" element={<TeacherLessonsPage />} />
             </Route>
           </Route>
         </Routes>

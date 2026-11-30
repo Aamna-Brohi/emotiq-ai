@@ -94,5 +94,5 @@ Email: aamnabrohi3@gmail.com
 Password: 12345667
 
 Teacher Login:
-Email: aambarshine@gmail.com
+Email: aambarshine@gmail.com  
 Password: salveena321@@

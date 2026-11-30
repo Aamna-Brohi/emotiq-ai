@@ -1,4 +1,5 @@
 import { getSupabaseClient } from './supabase'
+import { gradeToBand } from './curriculum'
 import type { Database } from '../types/database'
 
 export type SchoolClassInput = {
@@ -32,13 +33,26 @@ export type AdminOverview = {
   approvedLessonCount: number
   completedLessonCount: number
   schoolProfileComplete: boolean
+  coverageSummary: {
+    completedTopics: number
+    totalTopics: number
+    percentage: number
+  }
 }
 
 export async function getAdminOverview(schoolId: string): Promise<AdminOverview> {
   const client = getSupabaseClient()
-  const [classes, teachers, approvedLessons, completedLessons, school] =
+  const [
+    classes,
+    teachers,
+    approvedLessons,
+    completedLessons,
+    completedLessonCount,
+    topics,
+    school,
+  ] =
     await Promise.all([
-      client.from('classes').select('id', { count: 'exact', head: true }).eq('school_id', schoolId),
+      client.from('classes').select('id,grade').eq('school_id', schoolId),
       client.from('teachers').select('id', { count: 'exact', head: true }).eq('school_id', schoolId),
       client
         .from('lesson_plans')
@@ -46,10 +60,16 @@ export async function getAdminOverview(schoolId: string): Promise<AdminOverview>
         .eq('school_id', schoolId)
         .eq('status', 'approved'),
       client
-        .from('lesson_records')
+        .from('lesson_plans')
+        .select('class_id,topic_id')
+        .eq('school_id', schoolId)
+        .eq('status', 'completed'),
+      client
+        .from('lesson_plans')
         .select('id', { count: 'exact', head: true })
         .eq('school_id', schoolId)
-        .eq('completion_status', 'completed'),
+        .eq('status', 'completed'),
+      client.from('curriculum_topics').select('id,grade_band'),
       client
         .from('schools')
         .select('school_name,email,school_type,location')
@@ -62,22 +82,61 @@ export async function getAdminOverview(schoolId: string): Promise<AdminOverview>
     teachers.error,
     approvedLessons.error,
     completedLessons.error,
+    completedLessonCount.error,
+    topics.error,
     school.error,
   ]
   const error = errors.find((result) => result !== null)
   if (error) throw error
+  if (!classes.data || !completedLessons.data || !topics.data) {
+    throw new Error('School curriculum coverage could not be loaded.')
+  }
+
+  const topicBandById = new Map(topics.data.map((topic) => [topic.id, topic.grade_band]))
+  const topicsPerBand = new Map<string, Set<string>>()
+  for (const topic of topics.data) {
+    const bandTopics = topicsPerBand.get(topic.grade_band) ?? new Set<string>()
+    bandTopics.add(topic.id)
+    topicsPerBand.set(topic.grade_band, bandTopics)
+  }
+
+  const completedTopicsPerClass = new Map<string, Set<string>>()
+  for (const lesson of completedLessons.data) {
+    const topicIds = completedTopicsPerClass.get(lesson.class_id) ?? new Set<string>()
+    topicIds.add(lesson.topic_id)
+    completedTopicsPerClass.set(lesson.class_id, topicIds)
+  }
+
+  let totalTopics = 0
+  let completedTopicCount = 0
+  for (const schoolClass of classes.data) {
+    const gradeBand = gradeToBand(schoolClass.grade)
+    const bandTopics = topicsPerBand.get(gradeBand) ?? new Set<string>()
+    const classCompletedTopics = completedTopicsPerClass.get(schoolClass.id) ?? new Set<string>()
+    totalTopics += bandTopics.size
+    completedTopicCount += [...classCompletedTopics].filter((topicId) =>
+      topicBandById.get(topicId) === gradeBand,
+    ).length
+  }
 
   return {
-    classCount: classes.count ?? 0,
+    classCount: classes.data.length,
     teacherCount: teachers.count ?? 0,
     approvedLessonCount: approvedLessons.count ?? 0,
-    completedLessonCount: completedLessons.count ?? 0,
+    completedLessonCount: completedLessonCount.count ?? 0,
     schoolProfileComplete: Boolean(
       school.data?.school_name &&
         school.data.email &&
         school.data.school_type &&
         school.data.location,
     ),
+    coverageSummary: {
+      completedTopics: completedTopicCount,
+      totalTopics,
+      percentage: totalTopics === 0
+        ? 0
+        : Math.round((completedTopicCount / totalTopics) * 100),
+    },
   }
 }
 

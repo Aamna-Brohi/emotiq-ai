@@ -158,6 +158,10 @@ export type Database = {
         }
         Returns: undefined
       }
+      complete_teacher_lesson: {
+        Args: { p_lesson_plan_id: string }
+        Returns: undefined
+      }
     }
     Enums: Record<string, never>
     CompositeTypes: Record<string, never>

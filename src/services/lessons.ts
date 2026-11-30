@@ -29,6 +29,11 @@ export type GeneratedLesson = {
 export type LessonStatus = 'draft' | 'approved' | 'completed'
 export type EditableLessonStatus = Exclude<LessonStatus, 'completed'>
 export type TeacherLesson = Database['public']['Tables']['lesson_plans']['Row']
+export type TeacherLessonSummary = TeacherLesson & {
+  topic: string
+  competency: string
+  completed_at: string | null
+}
 
 export type TeacherLessonDetails = {
   lesson: TeacherLesson
@@ -267,18 +272,68 @@ export async function saveTeacherLesson(
 
 export async function listTeacherLessons(
   teacherId: string,
+  schoolId: string,
   limit?: number,
-): Promise<TeacherLesson[]> {
-  let query = getSupabaseClient()
+): Promise<TeacherLessonSummary[]> {
+  const client = getSupabaseClient()
+  let lessonsQuery = client
     .from('lesson_plans')
     .select('*')
     .eq('teacher_id', teacherId)
+    .eq('school_id', schoolId)
     .order('created_at', { ascending: false })
-  if (limit !== undefined) query = query.limit(limit)
+  if (limit !== undefined) lessonsQuery = lessonsQuery.limit(limit)
 
-  const { data, error } = await query
+  const { data: lessons, error: lessonsError } = await lessonsQuery
+  if (lessonsError) throw lessonsError
+  if (lessons.length === 0) return []
+
+  const topicIds = [...new Set(lessons.map((lesson) => lesson.topic_id))]
+  const lessonIds = lessons.map((lesson) => lesson.id)
+  const [
+    { data: topics, error: topicsError },
+    { data: records, error: recordsError },
+  ] = await Promise.all([
+    client
+      .from('curriculum_topics')
+      .select('id,topic,competency')
+      .in('id', topicIds),
+    client
+      .from('lesson_records')
+      .select('lesson_plan_id,completed_at')
+      .eq('teacher_id', teacherId)
+      .eq('school_id', schoolId)
+      .in('lesson_plan_id', lessonIds)
+      .order('completed_at', { ascending: false }),
+  ])
+  if (topicsError) throw topicsError
+  if (recordsError) throw recordsError
+
+  const topicsById = new Map(topics.map((topic) => [topic.id, topic]))
+  const completedAtByLessonId = new Map<string, string>()
+  for (const record of records) {
+    if (!completedAtByLessonId.has(record.lesson_plan_id)) {
+      completedAtByLessonId.set(record.lesson_plan_id, record.completed_at)
+    }
+  }
+
+  return lessons.map((lesson) => {
+    const topic = topicsById.get(lesson.topic_id)
+    if (!topic) throw new Error('A curriculum topic for one of these lessons could not be found.')
+    return {
+      ...lesson,
+      topic: topic.topic,
+      competency: topic.competency,
+      completed_at: completedAtByLessonId.get(lesson.id) ?? null,
+    }
+  })
+}
+
+export async function completeTeacherLesson(lessonId: string): Promise<void> {
+  const { error } = await getSupabaseClient().rpc('complete_teacher_lesson', {
+    p_lesson_plan_id: lessonId,
+  })
   if (error) throw error
-  return data
 }
 
 export async function getTeacherLessonById(

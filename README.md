@@ -84,3 +84,15 @@ npm run build
 ## Status
 
 The marketing site, Supabase schema and seeded curriculum, administrator and teacher workspaces, curriculum suggestions, and server-side Gemini lesson generation are in place. Teachers can generate, edit, save, and approve lesson plans.
+
+
+Live Demo & Test Credentials
+Live App: https://emotiq-ai-nine.vercel.app
+
+School Administrator Login:
+Email: aamnabrohi3@gmail.com
+Password: 12345667
+
+Teacher Login:
+Email: aambarshine@gmail.com
+Password: salveena321@@

@@ -14,6 +14,7 @@ import {
 } from '../services/curriculum'
 import { getFriendlyAuthError } from '../services/auth'
 import {
+  completeTeacherLesson,
   generateLesson,
   getTeacherLessonById,
   parseGeneratedLesson,
@@ -123,6 +124,7 @@ export function TeacherPlannerPage() {
   const [loadRetry, setLoadRetry] = useState(0)
   const [generating, setGenerating] = useState(false)
   const [saving, setSaving] = useState(false)
+  const [completing, setCompleting] = useState(false)
   const [generationError, setGenerationError] = useState('')
   const [saveError, setSaveError] = useState('')
   const [saveMessage, setSaveMessage] = useState('')
@@ -290,6 +292,29 @@ export function TeacherPlannerPage() {
       setSaveError(getFriendlyAuthError(error))
     } finally {
       setSaving(false)
+    }
+  }
+
+  async function handleMarkCompleted() {
+    if (
+      !planner?.lessonId ||
+      planner.status !== 'approved' ||
+      !window.confirm(`Mark "${planner.lesson?.lesson_title ?? 'this lesson'}" as completed? This records that the lesson was delivered.`)
+    ) {
+      return
+    }
+
+    setCompleting(true)
+    setSaveError('')
+    setSaveMessage('')
+    try {
+      await completeTeacherLesson(planner.lessonId)
+      setPlanner((current) => current ? { ...current, status: 'completed' } : current)
+      setSaveMessage('Lesson marked as completed.')
+    } catch (completionError: unknown) {
+      setSaveError(getFriendlyAuthError(completionError))
+    } finally {
+      setCompleting(false)
     }
   }
 
@@ -574,15 +599,24 @@ export function TeacherPlannerPage() {
           {!isReadOnly ? (
             <div className="sticky bottom-0 z-20 -mx-4 mt-5 border-t border-softgray bg-white p-3 sm:static sm:mx-0 sm:border-0 sm:bg-transparent sm:p-0">
               <div className="mx-auto flex max-w-3xl flex-col gap-3 sm:flex-row sm:justify-end">
+                {planner.status === 'approved' && planner.lessonId && (
+                  <Button
+                    variant="secondary"
+                    disabled={saving || generating || completing}
+                    onClick={() => void handleMarkCompleted()}
+                  >
+                    {completing ? 'Completing…' : 'Mark as completed'}
+                  </Button>
+                )}
                 <Button
                   variant="secondary"
-                  disabled={saving || generating || !canSave}
+                  disabled={saving || generating || completing || !canSave}
                   onClick={() => void handleSave('draft')}
                 >
                   {saving ? 'Saving…' : 'Save draft'}
                 </Button>
                 <Button
-                  disabled={saving || generating || !canApprove}
+                  disabled={saving || generating || completing || !canApprove}
                   onClick={() => void handleSave('approved')}
                 >
                   {saving ? 'Saving…' : 'Approve'}
@@ -596,7 +630,7 @@ export function TeacherPlannerPage() {
             </div>
           ) : (
             <p className="mt-5 rounded-xl border border-softgray bg-white p-4 text-base text-darkgray">
-              Completed lessons are read-only.
+              {saveMessage || 'Completed lessons are read-only.'}
             </p>
           )}
         </>

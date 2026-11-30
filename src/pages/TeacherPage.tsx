@@ -18,7 +18,7 @@ import {
 } from '../services/curriculum'
 import { getFriendlyAuthError } from '../services/auth'
 import { getTeacherWorkspace, type TeacherWorkspace } from '../services/teacher'
-import { listTeacherLessons, type TeacherLesson } from '../services/lessons'
+import { listTeacherLessons, type TeacherLessonSummary } from '../services/lessons'
 
 type ClassCurriculum = {
   classId: string
@@ -42,7 +42,7 @@ export function TeacherPage() {
   const [loading, setLoading] = useState(true)
   const [workspaceError, setWorkspaceError] = useState('')
   const [workspaceRetry, setWorkspaceRetry] = useState(0)
-  const [recentLessons, setRecentLessons] = useState<TeacherLesson[]>([])
+  const [recentLessons, setRecentLessons] = useState<TeacherLessonSummary[]>([])
   const [recentLoading, setRecentLoading] = useState(true)
   const [recentError, setRecentError] = useState('')
   const [recentRetry, setRecentRetry] = useState(0)
@@ -76,10 +76,12 @@ export function TeacherPage() {
   useEffect(() => {
     if (!teacherId) return
     const assignedTeacherId = teacherId
+    if (!schoolId) return
+    const assignedSchoolId = schoolId
     let active = true
     async function loadRecentLessons() {
       try {
-        const lessons = await listTeacherLessons(assignedTeacherId, 4)
+        const lessons = await listTeacherLessons(assignedTeacherId, assignedSchoolId, 5)
         if (active) setRecentLessons(lessons)
       } catch (loadError: unknown) {
         if (active) setRecentError(getFriendlyAuthError(loadError))
@@ -92,7 +94,7 @@ export function TeacherPage() {
     return () => {
       active = false
     }
-  }, [recentRetry, teacherId])
+  }, [recentRetry, schoolId, teacherId])
 
   const activeClass = useMemo(() => {
     if (!workspace?.classes.length) return null

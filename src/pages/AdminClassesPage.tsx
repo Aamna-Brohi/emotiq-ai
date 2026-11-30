@@ -42,6 +42,7 @@ export function AdminClassesPage() {
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
+  const [successMessage, setSuccessMessage] = useState('')
   const [retry, setRetry] = useState(0)
   const [formOpen, setFormOpen] = useState(false)
   const [editingId, setEditingId] = useState<string | null>(null)
@@ -68,12 +69,14 @@ export function AdminClassesPage() {
   }, [loadData, retry])
 
   function startNewClass() {
+    setSuccessMessage('')
     setEditingId(null)
     setForm(blankForm)
     setFormOpen(true)
   }
 
   function startEditing(schoolClass: SchoolClass) {
+    setSuccessMessage('')
     setEditingId(schoolClass.id)
     setForm({
       grade: schoolClass.grade,
@@ -90,6 +93,7 @@ export function AdminClassesPage() {
     if (!schoolId) return
     setSaving(true)
     setError('')
+    setSuccessMessage('')
     try {
       await saveSchoolClass(
         schoolId,
@@ -102,6 +106,7 @@ export function AdminClassesPage() {
         },
         editingId ?? undefined,
       )
+      setSuccessMessage(editingId ? 'Class changes saved.' : 'Class added.')
       setFormOpen(false)
       setEditingId(null)
       setLoading(true)
@@ -121,8 +126,10 @@ export function AdminClassesPage() {
     if (!window.confirm(`Delete class ${label}? This action cannot be undone.`)) return
 
     setError('')
+    setSuccessMessage('')
     try {
       await deleteSchoolClass(schoolId, schoolClass.id)
+      setSuccessMessage('Class deleted.')
       setLoading(true)
       await loadData()
     } catch (deleteError: unknown) {
@@ -142,6 +149,12 @@ export function AdminClassesPage() {
           </Button>
         }
       />
+
+      {successMessage && (
+        <p className="mb-5 rounded-xl border border-softgray bg-white p-4 text-sm text-charcoal" role="status">
+          {successMessage}
+        </p>
+      )}
 
       {error && (
         <div className="mb-5">
@@ -237,7 +250,7 @@ export function AdminClassesPage() {
         />
       ) : (
         <>
-          <div className="grid gap-3 md:hidden">
+          <div className="grid gap-3 xl:hidden">
             {classes.map((schoolClass) => (
               <Card className="p-5" key={schoolClass.id}>
                 <div className="flex items-start justify-between gap-3">
@@ -264,7 +277,7 @@ export function AdminClassesPage() {
               </Card>
             ))}
           </div>
-          <div className="hidden overflow-hidden rounded-xl border border-softgray bg-white md:block">
+          <div className="hidden overflow-x-auto rounded-xl border border-softgray bg-white xl:block">
             <table className="w-full border-collapse text-left">
               <thead className="bg-softgray/60 text-sm text-darkgray">
                 <tr>

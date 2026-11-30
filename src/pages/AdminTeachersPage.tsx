@@ -35,6 +35,7 @@ export function AdminTeachersPage() {
   const [saving, setSaving] = useState(false)
   const [assignmentSaving, setAssignmentSaving] = useState(false)
   const [error, setError] = useState('')
+  const [successMessage, setSuccessMessage] = useState('')
   const [classOptionsError, setClassOptionsError] = useState('')
   const [classOptionsLoading, setClassOptionsLoading] = useState(false)
   const [retry, setRetry] = useState(0)
@@ -64,6 +65,7 @@ export function AdminTeachersPage() {
   }, [loadData, retry])
 
   async function openAddForm() {
+    setSuccessMessage('')
     setFormOpen(true)
     if (!schoolId) return
     setClassOptionsLoading(true)
@@ -78,6 +80,7 @@ export function AdminTeachersPage() {
   }
 
   async function openAssignmentEditor(teacher: SchoolTeacher) {
+    setSuccessMessage('')
     setEditingTeacherId(teacher.id)
     setSelectedClassId(teacher.assigned_class_id ?? '')
     if (!schoolId) return
@@ -96,8 +99,10 @@ export function AdminTeachersPage() {
     if (!schoolId) return
     setAssignmentSaving(true)
     setError('')
+    setSuccessMessage('')
     try {
       await assignSchoolTeacherToClass(schoolId, selectedClassId || null, teacherId)
+      setSuccessMessage('Class assignment saved.')
       setEditingTeacherId(null)
       setLoading(true)
       await loadData()
@@ -117,6 +122,7 @@ export function AdminTeachersPage() {
     const values = new FormData(formElement)
     setSaving(true)
     setError('')
+    setSuccessMessage('')
     try {
       await createSchoolTeacher({
         name: String(values.get('name') ?? '').trim(),
@@ -125,6 +131,7 @@ export function AdminTeachersPage() {
         speciality: String(values.get('speciality') ?? ''),
         classId: String(values.get('classId') ?? '') || null,
       })
+      setSuccessMessage('Teacher account created.')
       formElement.reset()
       setFormOpen(false)
       setLoading(true)
@@ -156,6 +163,12 @@ export function AdminTeachersPage() {
           </Button>
         }
       />
+
+      {successMessage && (
+        <p className="mb-5 rounded-xl border border-softgray bg-white p-4 text-sm text-charcoal" role="status">
+          {successMessage}
+        </p>
+      )}
 
       {error && (
         <div className="mb-5">
@@ -270,7 +283,7 @@ export function AdminTeachersPage() {
         />
       ) : (
         <>
-          <div className="grid gap-3 md:hidden">
+          <div className="grid gap-3 xl:hidden">
             {teachers.map((teacher) => (
               <Card className="p-5" key={teacher.id}>
                 <h2 className="text-card-title-lg text-charcoal">{teacher.name}</h2>
@@ -310,7 +323,7 @@ export function AdminTeachersPage() {
               </Card>
             ))}
           </div>
-          <div className="hidden overflow-hidden rounded-xl border border-softgray bg-white md:block">
+          <div className="hidden overflow-x-auto rounded-xl border border-softgray bg-white xl:block">
             <table className="w-full border-collapse text-left">
               <thead className="bg-softgray/60 text-sm text-darkgray">
                 <tr>

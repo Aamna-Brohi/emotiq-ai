@@ -108,6 +108,37 @@ export function AdminPage() {
         ))}
       </div>
       <Card className="mt-6 p-5 md:p-6">
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
+          <div>
+            <h2 className="text-card-title-lg text-charcoal">Curriculum coverage</h2>
+            <p className="mt-1 text-sm leading-6 text-darkgray">
+              {overview.coverageSummary.completedTopics} of {overview.coverageSummary.totalTopics} topics completed across your classes
+            </p>
+          </div>
+          <p className="text-sm font-medium text-charcoal">
+            {overview.coverageSummary.percentage}%
+          </p>
+        </div>
+        <div
+          className="mt-4 h-3 overflow-hidden rounded-full bg-softgray"
+          role="progressbar"
+          aria-label="School curriculum coverage"
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-valuenow={overview.coverageSummary.percentage}
+        >
+          <div
+            className="h-full rounded-full bg-charcoal transition-[width]"
+            style={{ width: `${overview.coverageSummary.percentage}%` }}
+          />
+        </div>
+        {overview.coverageSummary.totalTopics === 0 && (
+          <p className="mt-2 text-sm leading-6 text-darkgray">
+            Add a class to begin tracking curriculum coverage.
+          </p>
+        )}
+      </Card>
+      <Card className="mt-6 p-5 md:p-6">
         <h2 className="text-card-title-lg text-charcoal">Getting started</h2>
         <p className="mt-1 text-sm leading-6 text-darkgray">
           Set up the basics before planning lessons for your school.

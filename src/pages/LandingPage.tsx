@@ -2,6 +2,7 @@ import {
   ArrowRight,
   BookOpenCheck,
   Brain,
+  Clock3,
   ClipboardList,
   Compass,
   HeartHandshake,
@@ -10,36 +11,53 @@ import {
   UsersRound,
   type LucideIcon,
 } from 'lucide-react'
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { Badge } from '../components/ui/Badge'
 import { buttonStyles } from '../components/ui/buttonStyles'
 import { Card } from '../components/ui/Card'
 import { Container } from '../components/ui/Container'
+import { useAuth } from '../contexts/useAuth'
 
-const challenges: { icon: LucideIcon; title: string; description: string }[] = [
+type LandingPoint = {
+  icon: LucideIcon
+  text: string
+}
+
+const challengePoints: LandingPoint[] = [
   {
     icon: ClipboardList,
-    title: 'No structured EI curriculum',
-    description:
-      'Many schools lack a shared sequence for teaching EI across grade levels.',
+    text: 'No plan: no ready grade-wise EI curriculum.',
   },
   {
-    icon: Compass,
-    title: 'Limited teacher preparation',
-    description:
-      'Teachers have limited time to turn EI goals into ready-to-deliver activities.',
+    icon: Clock3,
+    text: "No time: teachers can't plan new lessons daily.",
   },
   {
     icon: UsersRound,
-    title: 'Age-appropriate challenges',
-    description:
-      'KG pupils and Grade 10 students need different language, examples, and practice.',
+    text: 'No fit: each age needs different words and stories.',
   },
   {
+    icon: Compass,
+    text: 'No record: nobody tracks what was taught.',
+  },
+]
+
+const solutionPoints: LandingPoint[] = [
+  {
     icon: BookOpenCheck,
-    title: 'No curriculum records',
-    description:
-      'Without shared records, administrators cannot see which lessons teams have delivered.',
+    text: 'Right topic for the grade and age.',
+  },
+  {
+    icon: Clock3,
+    text: 'AI-drafted lesson that fits your minutes.',
+  },
+  {
+    icon: UsersRound,
+    text: 'Teacher edits and approves.',
+  },
+  {
+    icon: ClipboardList,
+    text: 'School tracks progress.',
   },
 ]
 
@@ -47,27 +65,27 @@ const competencies: { icon: LucideIcon; title: string; description: string }[] =
   {
     icon: Brain,
     title: 'Self-Awareness',
-    description: 'Recognize emotions, strengths, and personal values.',
+    description: 'Name feelings and strengths.',
   },
   {
     icon: Compass,
     title: 'Self-Management',
-    description: 'Practice thoughtful choices and healthy coping strategies.',
+    description: 'Pause and choose a response.',
   },
   {
     icon: HeartHandshake,
     title: 'Social Awareness & Empathy',
-    description: 'Understand other perspectives and show care for others.',
+    description: 'Notice and respect others.',
   },
   {
     icon: MessageCircle,
-    title: 'Relationship & Communication Skills',
-    description: 'Build trust, communicate clearly, and work through conflict.',
+    title: 'Relationships & Communication',
+    description: 'Listen, speak and work together.',
   },
   {
     icon: Scale,
     title: 'Responsible Decision-Making',
-    description: 'Consider the impact of choices and act with care.',
+    description: 'Choose with care.',
   },
 ]
 
@@ -75,160 +93,230 @@ const steps = [
   {
     number: '01',
     title: 'Your school registers',
-    description: 'Create a school workspace and set up your grade levels.',
+    description: 'Set up your school and grade levels.',
   },
   {
     number: '02',
     title: 'An admin adds teachers',
-    description: 'Invite educators and give them a shared place to plan.',
+    description: 'Add teachers and assign their classes.',
   },
   {
     number: '03',
     title: 'AI prepares a lesson',
-    description: 'Generate an age-appropriate EI lesson for the right grade.',
+    description: 'Generate an age-appropriate lesson for class.',
   },
   {
     number: '04',
     title: 'Teachers deliver, admins track',
-    description:
-      'Teachers approve and mark lessons complete while admins follow curriculum records.',
+    description: 'Teachers complete lessons; admins track progress.',
   },
 ]
 
-const audiences = [
-  {
-    icon: ClipboardList,
-    title: 'For Schools',
-    description:
-      'Bring EI learning into one thoughtful, school-wide curriculum from KG to Grade 10.',
-    points: [
-      'Organize learning across grades',
-      'Keep a shared record of completed lessons',
-      'See curriculum progress in one place',
-    ],
-  },
-  {
-    icon: UsersRound,
-    title: 'For Teachers',
-    description:
-      'Spend less time preparing and more time helping students practice skills for life.',
-    points: [
-      'Start with age-appropriate lesson plans',
-      'Review and approve each lesson',
-      'Mark lessons complete when delivered',
-    ],
-  },
-]
+type FallbackImageProps = {
+  src: string
+  alt: string
+  width: number
+  height: number
+  loading: 'eager' | 'lazy'
+  frameClassName: string
+  fallbackClassName?: string
+  fit?: 'cover' | 'contain' | 'background'
+  imageClassName?: string
+  onLoad?: () => void
+}
+
+function FallbackImage({
+  src,
+  alt,
+  width,
+  height,
+  loading,
+  frameClassName,
+  fallbackClassName = 'bg-softgray',
+  fit = 'cover',
+  imageClassName = '',
+  onLoad,
+}: FallbackImageProps) {
+  const [failed, setFailed] = useState(false)
+  const fitClassName =
+    fit === 'contain'
+      ? 'absolute left-1/2 top-1/2 h-auto max-h-full max-w-full w-auto -translate-x-1/2 -translate-y-1/2 object-contain'
+      : fit === 'background'
+        ? 'absolute inset-0 h-full w-full object-cover'
+        : 'absolute left-1/2 top-1/2 h-auto w-full max-w-[345px] -translate-x-1/2 -translate-y-1/2 object-cover'
+
+  return (
+    <div className={`relative overflow-hidden ${fallbackClassName} ${frameClassName}`}>
+      {!failed && (
+        <img
+          src={src}
+          alt={alt}
+          width={width}
+          height={height}
+          loading={loading}
+          className={`${fitClassName} ${imageClassName}`}
+          onLoad={onLoad}
+          onError={() => setFailed(true)}
+        />
+      )}
+    </div>
+  )
+}
+
+function LandingPoints({ points }: { points: LandingPoint[] }) {
+  return (
+    <ul className="mt-5 grid gap-2">
+      {points.map(({ icon: Icon, text }) => (
+        <li key={text} className="flex items-center gap-3">
+          <Icon
+            aria-hidden="true"
+            className="h-4 w-4 shrink-0 text-charcoal"
+            strokeWidth={1.8}
+          />
+          <p className="text-sm leading-5 text-darkgray">{text}</p>
+        </li>
+      ))}
+    </ul>
+  )
+}
 
 export function LandingPage() {
+  const [heroImageLoaded, setHeroImageLoaded] = useState(false)
+  const { session, profile } = useAuth()
+  const sessionRole = session?.user.user_metadata.role
+  const role =
+    profile?.role ??
+    (sessionRole === 'admin' || sessionRole === 'teacher' ? sessionRole : null)
+  const dashboardPath =
+    role === 'admin' ? '/admin' : role === 'teacher' ? '/teacher' : '/login'
+  const primaryHref = session ? dashboardPath : '/signup'
+
   return (
     <>
-      <section className="overflow-hidden py-12 md:py-16">
-        <Container className="grid items-center gap-10 lg:grid-cols-[1.1fr_0.9fr] lg:gap-12">
-          <div>
-            <Badge className="mb-6 bg-white">Emotional intelligence for schools</Badge>
-            <h1 className="max-w-3xl text-hero tracking-[-0.01em] text-charcoal sm:text-hero-sm lg:text-hero-lg">
+      <section className="relative isolate flex min-h-[85svh] items-center overflow-hidden bg-charcoal py-12 text-white md:py-16">
+        <FallbackImage
+          src="/images/hero.jpg"
+          alt="A calm classroom prepared for students to learn together"
+          width={1920}
+          height={1080}
+          loading="eager"
+          fit="background"
+          fallbackClassName="bg-charcoal"
+          frameClassName="absolute inset-0"
+          imageClassName="hero-image-reveal object-center"
+          onLoad={() => setHeroImageLoaded(true)}
+        />
+        {heroImageLoaded && (
+          <div aria-hidden="true" className="absolute inset-0 bg-charcoal/55" />
+        )}
+        <Container className="relative z-10 text-center lg:text-left">
+          <div className="mx-auto max-w-4xl lg:mx-0">
+            <p className="hero-wordmark-reveal font-heading text-4xl font-semibold sm:text-5xl lg:text-6xl">
+              EMOTIQ
+            </p>
+            <h1 className="hero-tagline-reveal mt-4 font-heading text-xl font-semibold leading-tight text-white sm:text-2xl">
               Emotional Intelligence, Every School Day.
             </h1>
-            <p className="mt-5 max-w-[60ch] text-base leading-[1.6] text-darkgray">
-              Help your school plan, deliver, and track age-appropriate emotional
-              intelligence lessons from KG to Grade 10—with practical support for
-              teachers and a clear view for school leaders.
+            <p className="hero-support-reveal mx-auto mt-5 max-w-[55ch] text-base leading-[1.6] text-white/90 sm:text-lg lg:mx-0">
+              A calm, daily emotional intelligence lesson for every class, from
+              KG to Grade 10, planned for the teacher and tracked for the school.
             </p>
-            <div className="mt-6 flex flex-wrap gap-3">
-              <Link className={buttonStyles({ size: 'lg' })} to="/signup">
+            <div className="hero-support-reveal mt-7 flex flex-col justify-center gap-3 sm:flex-row lg:justify-start">
+              <Link
+                className={buttonStyles({
+                  variant: 'secondary',
+                  size: 'lg',
+                  className: 'min-h-11',
+                })}
+                to={primaryHref}
+              >
                 Get Started <ArrowRight aria-hidden="true" className="h-4 w-4" />
               </Link>
-              <a
-                className={buttonStyles({ variant: 'secondary', size: 'lg' })}
-                href="#how-it-works"
+              <Link
+                className={buttonStyles({
+                  variant: 'ghost',
+                  size: 'lg',
+                  className: 'min-h-11 text-white hover:bg-white/10 hover:text-white focus-visible:outline-white',
+                })}
+                to="#how-it-works"
               >
                 See How It Works
-              </a>
+              </Link>
             </div>
-            <p className="mt-5 max-w-2xl text-base leading-7 text-darkgray">
-              Plan EI lessons, record classroom delivery, and review curriculum coverage across grades.
-            </p>
           </div>
-
-          <Card className="relative mx-auto w-full max-w-xl p-5 md:p-6">
-            <div className="flex items-start justify-between gap-5">
-              <div>
-                <p className="text-base font-medium text-darkgray">Lesson example</p>
-                <h3 className="mt-2 text-card-title-lg text-charcoal">
-                  Naming what we feel
-                </h3>
-              </div>
-              <div className="rounded-xl bg-ivory p-3 text-charcoal">
-                <Brain aria-hidden="true" className="h-6 w-6" strokeWidth={1.8} />
-              </div>
-            </div>
-            <div className="mt-6 flex flex-wrap gap-2">
-              <Badge>Grade 3</Badge>
-              <Badge>Self-Awareness</Badge>
-              <Badge>20 minutes</Badge>
-            </div>
-            <div className="mt-8 space-y-4">
-              <div className="rounded-xl bg-ivory p-5 md:p-6">
-                <p className="text-base font-semibold uppercase tracking-wide text-darkgray">
-                  Learning goal
-                </p>
-                <p className="mt-2 text-base leading-7 text-charcoal">
-                  Students identify emotions and describe how feelings can show up
-                  in everyday situations.
-                </p>
-              </div>
-              <div className="grid gap-3 sm:grid-cols-2">
-                <div className="rounded-xl border border-softgray p-5 md:p-6">
-                  <p className="text-base font-semibold text-charcoal">Reflect</p>
-                  <p className="mt-1 text-base leading-7 text-darkgray">
-                    Notice the feeling before reacting.
-                  </p>
-                </div>
-                <div className="rounded-xl border border-softgray p-5 md:p-6">
-                  <p className="text-base font-semibold text-charcoal">Practice</p>
-                  <p className="mt-1 text-base leading-7 text-darkgray">
-                    Share a strategy that helps.
-                  </p>
-                </div>
-              </div>
-            </div>
-          </Card>
         </Container>
       </section>
 
-      <section className="bg-white py-12 md:py-16" aria-labelledby="challenge-heading">
-        <Container>
-          <div className="mx-auto max-w-2xl text-center">
-            <p className="text-base font-semibold uppercase tracking-[0.12em] text-darkgray">
-              The challenge
+      <section
+        id="challenge"
+        className="flex scroll-mt-16 items-center bg-white py-12 md:py-16"
+        aria-labelledby="challenge-heading"
+      >
+        <Container className="grid items-center gap-8 lg:grid-cols-2 lg:gap-12">
+          <FallbackImage
+            src="/images/challenge.jpg"
+            alt="A child showing frustration with hands on his head"
+            width={345}
+            height={277}
+            loading="lazy"
+            frameClassName="order-1 mx-auto aspect-[4/3] w-full max-w-[345px] rounded-2xl border border-softgray"
+            imageClassName="rounded-2xl"
+          />
+          <div className="order-2">
+            <p className="text-sm font-semibold uppercase tracking-[0.12em] text-darkgray">
+              THE CHALLENGE
             </p>
-            <h2
-              id="challenge-heading"
-              className="mt-3 text-section text-charcoal md:text-section-md"
-            >
-              EI learning needs a shared plan across grades.
+            <h2 id="challenge-heading" className="mt-2 text-3xl leading-tight text-charcoal md:text-4xl">
+              Every child feels deeply. Few are taught what to do with it.
             </h2>
-            <p className="mx-auto mt-4 max-w-[60ch] text-base leading-[1.6] text-darkgray">
-              Planning, delivering, and tracking social-emotional learning across
-              grades takes time. EMOTIQ brings those school tasks into one workflow.
+            <p className="mt-3 max-w-[62ch] text-base leading-[1.5] text-darkgray">
+              Children learn equations long before they learn to name their
+              feelings. Without early guidance, they search for those answers
+              years later.
             </p>
-          </div>
-          <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {challenges.map(({ icon: Icon, title, description }) => (
-              <Card key={title} className="p-5 md:p-6">
-                <div className="mb-5 inline-flex rounded-xl bg-ivory p-3 text-charcoal">
-                  <Icon aria-hidden="true" className="h-5 w-5" strokeWidth={1.8} />
-                </div>
-                <h3 className="text-card-title-lg text-charcoal">{title}</h3>
-                <p className="mt-3 text-base leading-7 text-darkgray">{description}</p>
-              </Card>
-            ))}
+            <LandingPoints points={challengePoints} />
           </div>
         </Container>
       </section>
 
-      <section className="py-12 md:py-16" aria-labelledby="competencies-heading">
+      <section
+        id="solution"
+        className="flex scroll-mt-16 items-center py-12 md:py-16"
+        aria-labelledby="solution-heading"
+      >
+        <Container className="grid items-center gap-8 lg:grid-cols-2 lg:gap-12">
+          <div className="order-2 lg:order-1">
+            <p className="text-sm font-semibold uppercase tracking-[0.12em] text-darkgray">
+              OUR SOLUTION
+            </p>
+            <h2 id="solution-heading" className="mt-2 text-3xl leading-tight text-charcoal md:text-4xl">
+              One calm lesson a day, planned for the teacher.
+            </h2>
+            <p className="mt-3 max-w-[62ch] text-base leading-[1.5] text-darkgray">
+              EMOTIQ suggests the right topic, drafts a timed lesson, and records
+              what was taught.
+            </p>
+            <LandingPoints points={solutionPoints} />
+            <div className="mt-5">
+              <Link className={buttonStyles({ size: 'lg' })} to={primaryHref}>
+                Get Started <ArrowRight aria-hidden="true" className="h-4 w-4" />
+              </Link>
+            </div>
+          </div>
+          <FallbackImage
+            src="/images/solution.jpg"
+            alt="An illustrated guide to emotional intelligence skills for students"
+            width={334}
+            height={228}
+            loading="lazy"
+            fit="contain"
+            frameClassName="order-1 mx-auto aspect-[4/3] w-full max-w-[345px] rounded-2xl border border-softgray lg:order-2"
+            imageClassName="rounded-2xl"
+          />
+        </Container>
+      </section>
+
+      <section id="features" className="bg-white py-12 md:py-16" aria-labelledby="competencies-heading">
         <Container>
           <div className="max-w-2xl">
             <p className="text-base font-semibold uppercase tracking-[0.12em] text-darkgray">
@@ -238,14 +326,14 @@ export function LandingPage() {
               id="competencies-heading"
               className="mt-3 text-section text-charcoal md:text-section-md"
             >
-              Five skills students can practice every day.
+              Five skills that shape who a child becomes.
             </h2>
             <p className="mt-4 max-w-[60ch] text-base leading-[1.6] text-darkgray">
               A balanced EI curriculum helps students understand themselves,
               connect with others, and make considered choices.
             </p>
           </div>
-          <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+          <div className="mt-12 grid grid-cols-[repeat(auto-fit,minmax(200px,1fr))] gap-4">
             {competencies.map(({ icon: Icon, title, description }) => (
               <Card key={title} className="p-5 md:p-6">
                 <Icon
@@ -253,7 +341,9 @@ export function LandingPage() {
                   className="mb-5 h-6 w-6 text-charcoal"
                   strokeWidth={1.8}
                 />
-                <h3 className="text-card-title-lg text-charcoal">{title}</h3>
+                <h3 className="min-w-0 break-normal hyphens-none text-base text-charcoal md:text-lg">
+                  {title}
+                </h3>
                 <p className="mt-2 text-base leading-7 text-darkgray">{description}</p>
               </Card>
             ))}
@@ -263,7 +353,7 @@ export function LandingPage() {
 
       <section
         id="how-it-works"
-        className="scroll-mt-24 bg-white py-12 md:py-16"
+        className="scroll-mt-16 py-12 md:py-16"
         aria-labelledby="steps-heading"
       >
         <Container>
@@ -296,72 +386,30 @@ export function LandingPage() {
         </Container>
       </section>
 
-      <section
-        id="features"
-        className="scroll-mt-24 py-12 md:py-16"
-        aria-labelledby="features-heading"
-      >
+      <section className="py-12 md:py-16" aria-label="Curriculum approach">
         <Container>
-          <div className="mx-auto max-w-2xl text-center">
-            <p className="text-base font-semibold uppercase tracking-[0.12em] text-darkgray">
-              For school leaders and teachers
-            </p>
-            <h2
-              id="features-heading"
-              className="mt-3 text-section text-charcoal md:text-section-md"
-            >
-              Support for leaders and teachers.
-            </h2>
-          </div>
-          <div className="mt-12 grid gap-5 lg:grid-cols-2">
-            {audiences.map(({ icon: Icon, title, description, points }) => (
-              <Card key={title} className="p-5 md:p-6">
-                <div className="flex items-center gap-3">
-                  <div className="rounded-xl bg-ivory p-3 text-charcoal">
-                    <Icon aria-hidden="true" className="h-5 w-5" strokeWidth={1.8} />
-                  </div>
-                  <h3 className="text-card-title-lg text-charcoal">{title}</h3>
-                </div>
-                <p className="mt-5 max-w-xl text-base leading-7 text-darkgray">{description}</p>
-                <ul className="mt-6 grid gap-3">
-                  {points.map((point) => (
-                    <li key={point} className="flex gap-3 text-base leading-7 text-charcoal">
-                      <span
-                        aria-hidden="true"
-                        className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-charcoal"
-                      />
-                      {point}
-                    </li>
-                  ))}
-                </ul>
-              </Card>
-            ))}
-          </div>
+          <p className="mx-auto max-w-[60ch] text-center text-sm leading-6 text-darkgray">
+            EMOTIQ plans lessons for teachers. It does not assess or diagnose
+            children.
+          </p>
         </Container>
       </section>
 
-      <section className="pb-12 md:pb-20" aria-labelledby="cta-heading">
+      <section className="py-12 md:py-16" aria-labelledby="cta-heading">
         <Container className="rounded-3xl bg-charcoal px-5 py-10 text-center md:px-8 md:py-12">
-          <p className="text-base font-semibold uppercase tracking-[0.12em] text-white/75">
-            For your school
-          </p>
           <h2
             id="cta-heading"
-            className="mx-auto mt-3 max-w-3xl text-section text-white md:text-section-md"
+            className="mx-auto max-w-3xl text-section text-white md:text-section-md"
           >
             Make emotional intelligence part of every school day.
           </h2>
-          <p className="mx-auto mt-4 max-w-[60ch] text-base leading-[1.6] text-white/75">
-            Give teachers practical support and give your school a clear view of
-            learning across every grade.
-          </p>
           <Link
             className={buttonStyles({
               variant: 'secondary',
               size: 'lg',
-              className: 'mt-8',
+              className: 'mt-5',
             })}
-            to="/signup"
+            to={primaryHref}
           >
             Get Started <ArrowRight aria-hidden="true" className="h-4 w-4" />
           </Link>

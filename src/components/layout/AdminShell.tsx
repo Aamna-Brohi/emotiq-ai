@@ -93,7 +93,7 @@ export function AdminShell() {
       </aside>
 
       <div className="min-w-0 flex-1 md:ml-64">
-        <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-softgray bg-white px-4 sm:px-6 lg:px-8">
+        <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-softgray bg-white px-4 md:px-8">
           <button
             type="button"
             className="inline-flex h-11 w-11 items-center justify-center rounded-lg text-charcoal hover:bg-ivory focus-visible:outline-2 focus-visible:outline-charcoal md:hidden"
@@ -128,7 +128,7 @@ export function AdminShell() {
             {logoutError}
           </p>
         )}
-        <main className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6 md:py-10 lg:px-8">
+        <main className="mx-auto w-full max-w-6xl p-4 md:p-8">
           <Outlet />
         </main>
       </div>

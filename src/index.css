@@ -53,7 +53,7 @@ h3 {
 
 html {
   scroll-behavior: smooth;
-  scroll-padding-top: 6rem;
+  scroll-padding-top: 0;
 }
 
 body {
@@ -69,4 +69,78 @@ input {
 
 a {
   text-decoration: none;
+}
+
+@keyframes hero-image-reveal {
+  from {
+    opacity: 0;
+    transform: scale(1.08);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes hero-copy-reveal {
+  from {
+    opacity: 0;
+    filter: blur(8px);
+    transform: translateY(0.5rem);
+  }
+
+  to {
+    opacity: 1;
+    filter: blur(0);
+    transform: translateY(0);
+  }
+}
+
+@keyframes hero-wordmark-reveal {
+  from {
+    opacity: 0;
+    filter: blur(8px);
+    letter-spacing: 0.34em;
+    transform: translateY(0.5rem);
+  }
+
+  to {
+    opacity: 1;
+    filter: blur(0);
+    letter-spacing: 0.08em;
+    transform: translateY(0);
+  }
+}
+
+.hero-image-reveal {
+  animation: hero-image-reveal 6s ease-out both;
+}
+
+.hero-wordmark-reveal {
+  animation: hero-wordmark-reveal 1.2s ease-out both;
+}
+
+.hero-tagline-reveal {
+  animation: hero-copy-reveal 0.9s ease-out 0.6s both;
+}
+
+.hero-support-reveal {
+  animation: hero-copy-reveal 0.9s ease-out 1.2s both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .hero-image-reveal,
+  .hero-wordmark-reveal,
+  .hero-tagline-reveal,
+  .hero-support-reveal {
+    animation: none;
+    filter: none;
+    opacity: 1;
+    transform: none;
+  }
 }
